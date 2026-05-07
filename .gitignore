@@ -1,0 +1,11 @@
+.env
+.env.local
+.env.docker
+.env.staging
+.env.production
+
+media/
+staticfiles/
+
+*.sqlite3
+db.sqlite3

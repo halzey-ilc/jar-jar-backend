@@ -1,0 +1,45 @@
+﻿:root {
+  --jarjar-emerald: #0F3D3E;
+  --jarjar-gold: #C9A96E;
+  --jarjar-coral: #D85C47;
+  --jarjar-bg: #F7F5EF;
+}
+
+.brand-link {
+  background: var(--jarjar-emerald) !important;
+}
+
+.brand-link .brand-text {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+}
+
+.main-sidebar {
+  background: var(--jarjar-emerald) !important;
+}
+
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+  background: var(--jarjar-coral) !important;
+  color: #ffffff !important;
+}
+
+.btn-primary {
+  background: var(--jarjar-emerald) !important;
+  border-color: var(--jarjar-emerald) !important;
+}
+
+.btn-primary:hover {
+  background: #0b3031 !important;
+  border-color: #0b3031 !important;
+}
+
+.content-wrapper {
+  background: var(--jarjar-bg) !important;
+}
+
+.card {
+  border-radius: 16px !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 10px 30px rgba(16, 42, 43, 0.06) !important;
+}

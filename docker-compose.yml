@@ -1,0 +1,99 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: jarjar-postgres
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jarjar}
+      POSTGRES_USER: ${POSTGRES_USER:-jarjar_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jarjar_password}
+    ports:
+      - "5433:5432"
+    volumes:
+      - jarjar_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jarjar_user -d jarjar"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: jarjar-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - jarjar_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jarjar-web
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    command: >
+      sh -c "
+      python manage.py migrate &&
+      python manage.py collectstatic --noinput &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120
+      "
+    ports:
+      - "8000:8000"
+    volumes:
+      - jarjar_staticfiles:/app/staticfiles
+      - jarjar_media:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jarjar-celery-worker
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    command: celery -A config worker -l info
+    volumes:
+      - jarjar_media:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jarjar-celery-beat
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    command: celery -A config beat -l info
+    volumes:
+      - jarjar_media:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  jarjar_postgres_data:
+  jarjar_redis_data:
+  jarjar_staticfiles:
+  jarjar_media:
